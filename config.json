@@ -15,5 +15,12 @@
   "ads_app_open_min_interval_seconds": 300,
 
   "ads_rewarded_enabled": false,
-  "ads_rewarded_break_minutes": 30
+  "ads_rewarded_break_minutes": 30,
+
+  "public_game_per_card_ms": 1200,
+  "public_game_bot_stagger_ms": 400,
+  "public_game_min_draw_interval_ms": 3000,
+  "public_game_max_draw_interval_ms": 6000,
+  "public_game_win_reaction_min_ms": 1600,
+  "public_game_win_reaction_max_ms": 2800
 }
