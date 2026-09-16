@@ -93,37 +93,44 @@ progress, and never on the resume that follows an invite link.
 
 ### Public game pace
 
-A matchmade room has one human in it and the rest are bots. The app itself
-drives those bots on timers, and the last timer of each pass is what draws the
-next number — so **these keys are the speed of the game**. No server rule is
-involved.
+A matchmade room has one human in it and the rest are bots. Nobody is waiting on
+anybody, so something has to decide when the next number lands — and **the
+player does**: the number is drawn when they press "Done". The bots have no
+cards to mark and sit at done permanently, and the app draws the opening number
+so a blank card is not waiting on a button nobody has a reason to press.
 
-| Key                                 | Type | Default | Meaning                                                                                            |
-| ----------------------------------- | ---- | ------- | -------------------------------------------------------------------------------------------------- |
-| `public_game_per_card_ms`           | int  | `1200`  | Time a bot "spends" per card on each number, before noise. Tapers down as the cards fill.          |
-| `public_game_bot_stagger_ms`        | int  | `400`   | Gap between one bot finishing and the next. Cosmetic — it makes players light up one at a time.    |
-| `public_game_min_draw_interval_ms`  | int  | `3000`  | Floor on the gap between numbers.                                                                  |
-| `public_game_max_draw_interval_ms`  | int  | `6000`  | Ceiling on the gap between numbers. The important one — it stops many cards and bots compounding.  |
-| `public_game_win_reaction_min_ms`   | int  | `1600`  | Shortest time a bot takes to *notice* it has won before claiming.                                  |
-| `public_game_win_reaction_max_ms`   | int  | `2800`  | Longest. Must stay **below** `public_game_min_draw_interval_ms`.                                    |
+That leaves exactly one value to tune, and it is not a pace.
 
-A whole game is about 73 draws, so the interval keys set its length almost
-directly. Measured, at 3000–6000ms: **~5.8 minutes**. For reference, the two
-settings that were shipped before and complained about:
+| Key                       | Type | Default | Meaning                                                                              |
+| ------------------------- | ---- | ------- | ------------------------------------------------------------------------------------ |
+| `public_game_idle_draw_ms` | int  | `25000` | How long the app waits for the player's "Done" before drawing a number anyway. `0` disables it and the game waits for them forever. |
 
-| Setting                    | Game length | Complaint                        |
-| -------------------------- | ----------- | -------------------------------- |
-| 6000–16000ms, uncapped     | ~13 min     | "gioco lento" in the store reviews |
-| 900–3000ms                 | ~2.4 min    | over-corrected; a game was over before it started |
-| **3000–6000ms** (current)  | **~5.8 min** | —                                |
+**It is a safety net, not a rhythm.** A player who is reading their card should
+essentially never see it fire; it exists so that a player who backgrounds the
+app, or never realises the button is what advances the game, is not left in
+front of a screen that has stopped. Lowering it toward a few seconds recreates
+the auto-drawing game this replaced, and with it the complaint below.
 
-**The reaction keys are a fairness control, not a pace one.** The bot win check
-runs after every draw; with no delay a bot claimed in the same instant the
-number landed, so a player — who has to see the number, tick it and press the
-button — could not win a contested goal at all. Raising the reaction window
-gives the player longer to claim first; lowering it toward zero hands the game
-back to the bots. Keeping the maximum below the draw floor is what guarantees a
-bot's claim lands before the next number rather than a draw late.
+This is the third pacing model shipped, and the first that cannot be wrong for
+somebody:
+
+| Setting                       | Result       | Complaint                                            |
+| ----------------------------- | ------------ | ---------------------------------------------------- |
+| 6000–16000ms per number, uncapped | ~13 min  | "gioco lento" in the store reviews                   |
+| 900–3000ms                    | ~2.4 min     | over-corrected; a game was over before it started    |
+| 3000–6000ms                   | ~5.8 min     | still fixed, so still wrong: three seconds is not enough to scan six cards — "troppo veloce" |
+| **Player-paced** (current)    | **theirs**   | —                                                    |
+
+Any fixed interval is wrong for someone, because the right one is however long
+*this* player needs for *this* card. Making them the clock is what removes the
+whole class of complaint.
+
+**Fairness comes from the same rule.** The bots check whether they have won at
+the moment the player presses "Done", before the next number is drawn — so the
+player has unlimited time to spot a win and claim it, and a bot can only take a
+goal the player has passed on. This replaces a reaction-delay window
+(`public_game_win_reaction_*`, removed) that was a guess at how fast a human
+reads.
 
 ## Ad rollout
 
