@@ -134,16 +134,17 @@ reads.
 
 ## Ad rollout
 
-`config.json` currently ships **`ads_app_open_enabled: false` and
-`ads_rewarded_enabled: false`**, which is deliberate and differs from the app's
-own defaults.
+Both steps of TICKET-001 §8 are released: consent, banners and interstitials,
+then rewarded (on since 7 September 2026) and app open.
 
-TICKET-001 §8 releases the ad stack in two steps: consent, banners and
-interstitials first, then app open and rewarded once the first step is stable.
-The app's ad unit IDs are now all populated, so nothing in the code holds the
-second step back — this file does.
-
-To release step two, flip both to `true`. No build required.
+App open was switched on with rewarded on 7 September and off again on 9
+September, after 4 impressions. It is back on from 30 September 2026 with
+`ads_app_open_min_interval_seconds: 900` - at least 15 minutes after the last
+full-screen ad of any kind, rather than the app's default of 5 - because of the
+audience noted below. It
+only ever shows on a return to the app, never during a game and never on a
+cold start. If the store rating or reviews turn on it, set
+`ads_app_open_enabled: false`; no build required.
 
 To pull the whole thing in a hurry, set `ads_enabled: false`; to soften it
 without turning it off, raise `ads_interstitial_min_interval_seconds` and

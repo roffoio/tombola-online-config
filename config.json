@@ -11,8 +11,8 @@
   "ads_interstitial_skip_first_sessions": 1,
   "ads_interstitial_skip_first_room_entry": true,
 
-  "ads_app_open_enabled": false,
-  "ads_app_open_min_interval_seconds": 300,
+  "ads_app_open_enabled": true,
+  "ads_app_open_min_interval_seconds": 900,
 
   "ads_rewarded_enabled": true,
   "ads_rewarded_break_minutes": 30,
