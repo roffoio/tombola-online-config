@@ -1,6 +1,6 @@
 {
   "maintenance_mode_enabled": false,
-  "required_app_version": "5.1.0",
+  "required_app_version": "5.2.0",
 
   "ads_enabled": true,
   "ads_banner_enabled": true,
